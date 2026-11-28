@@ -11,29 +11,19 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Make gradlew executable
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Create Debug Keystore
         run: |
-          find . -name gradlew -type f -exec chmod +x {} \;
-          if [ -f "./gradlew" ]; then
-            chmod +x ./gradlew
-          fi
-          if [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
-            echo "Wrapper jar found"
-          fi
-          ls -la
+          echo "Creating debug.keystore..."
+          keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US" -noprompt
+          keytool -genkey -v -keystore app/debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Android Debug,O=Android,C=US" -noprompt || true
+          ls -lh *.keystore
+          chmod +x ./gradlew
       - name: Build APK
-        run: |
-          if [ -f "./gradlew" ]; then
-            ./gradlew assembleDebug
-          else
-            echo "gradlew not in root, trying wrapper"
-            gradle wrapper
-            ./gradlew assembleDebug
-          fi
+        run: ./gradlew assembleDebug --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FF-Tournament-Pro-APK
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            **/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
