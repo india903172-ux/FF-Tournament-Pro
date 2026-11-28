@@ -1,5 +1,7 @@
-name: Build APK
-on: [push]
+name: build
+on:
+  push:
+    branches: [ main ]
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,12 +11,29 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+      - name: Make gradlew executable
+        run: |
+          find . -name gradlew -type f -exec chmod +x {} \;
+          if [ -f "./gradlew" ]; then
+            chmod +x ./gradlew
+          fi
+          if [ -f "gradle/wrapper/gradle-wrapper.jar" ]; then
+            echo "Wrapper jar found"
+          fi
+          ls -la
       - name: Build APK
         run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug
+          if [ -f "./gradlew" ]; then
+            ./gradlew assembleDebug
+          else
+            echo "gradlew not in root, trying wrapper"
+            gradle wrapper
+            ./gradlew assembleDebug
+          fi
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: FF-Tournament-Pro-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            **/build/outputs/apk/debug/*.apk
