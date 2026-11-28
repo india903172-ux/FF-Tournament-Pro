@@ -1,0 +1,6 @@
+{
+  "name": "Free Fire Tournament App",
+  "description": "Solo Free Fire esports tournament arena with Battle Royale, Lone Wolf, and Craftland lobbies, wallet coins, and offline match room notifications.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
