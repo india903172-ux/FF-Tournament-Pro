@@ -17,7 +17,7 @@ jobs:
         run: |
           if [ ! -f "./gradlew" ]; then
             echo "Generating gradle wrapper..."
-            gradle wrapper --gradle-version 8.5
+          distributionUrl=https\://services.gradle.org/distributions/gradle-9.3.1-bin.zip
           fi
           chmod +x ./gradlew
           keytool -genkey -v -keystore debug.keystore -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Debug,O=Android,C=US" -noprompt
